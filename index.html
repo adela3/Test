@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>wifi4games · 90s Arcade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+        /* ───────── RESET & BASE ───────── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0d1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', monospace;
+            padding: 20px;
+            background-image:
+                radial-gradient(circle at 20% 30%, #1a1f3a 0%, #090b14 90%);
+        }
+
+        /* ───────── MAIN WRAPPER ───────── */
+        .arcade-wrapper {
+            max-width: 1300px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ───────── ASYMMETRIC GRID ───────── */
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr 1fr;
+            grid-template-rows: auto auto auto;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        /* ───────── ALL BOXES ───────── */
+        .box {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(2px);
+            border: 3px solid #ff7b00;
+            box-shadow:
+                0 0 0 2px #0044cc,
+                0 0 0 5px #0b0d1a,
+                0 0 0 7px #ff7b00,
+                8px 8px 0 rgba(0, 68, 204, 0.5),
+                12px 12px 0 rgba(0, 0, 0, 0.6);
+            padding: 28px 24px;
+            transition: all 0.15s ease;
+            position: relative;
+            background:
+                repeating-linear-gradient(45deg,
+                    rgba(255, 123, 0, 0.04) 0px,
+                    rgba(255, 123, 0, 0.04) 6px,
+                    rgba(0, 68, 204, 0.04) 6px,
+                    rgba(0, 68, 204, 0.04) 12px);
+        }
+
+        .box:hover {
+            transform: translate(-2px, -2px);
+            box-shadow:
+                0 0 0 2px #ff9a33,
+                0 0 0 5px #0b0d1a,
+                0 0 0 7px #ff9a33,
+                12px 12px 0 rgba(0, 68, 204, 0.6),
+                16px 16px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        /* ───────── BOX VARIATIONS ───────── */
+        .box-orange {
+            border-color: #ff7b00;
+            box-shadow:
+                0 0 0 2px #0044cc,
+                0 0 0 5px #0b0d1a,
+                0 0 0 7px #ff7b00,
+                8px 8px 0 rgba(255, 123, 0, 0.4),
+                12px 12px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .box-blue {
+            border-color: #2266ff;
+            box-shadow:
+                0 0 0 2px #ff7b00,
+                0 0 0 5px #0b0d1a,
+                0 0 0 7px #2266ff,
+                8px 8px 0 rgba(34, 102, 255, 0.4),
+                12px 12px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        .box-blue:hover {
+            box-shadow:
+                0 0 0 2px #ff7b00,
+                0 0 0 5px #0b0d1a,
+                0 0 0 7px #4488ff,
+                12px 12px 0 rgba(34, 102, 255, 0.5),
+                16px 16px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        .box-pulse {
+            animation: pulseGlow 2.2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                box-shadow:
+                    0 0 0 2px #ff7b00,
+                    0 0 0 5px #0b0d1a,
+                    0 0 0 7px #ff7b00,
+                    8px 8px 0 rgba(255, 123, 0, 0.3),
+                    12px 12px 0 rgba(0, 0, 0, 0.6);
+            }
+            100% {
+                box-shadow:
+                    0 0 0 2px #ffaa44,
+                    0 0 0 5px #0b0d1a,
+                    0 0 0 7px #ffaa44,
+                    12px 12px 0 rgba(255, 123, 0, 0.6),
+                    16px 16px 0 rgba(0, 0, 0, 0.7);
+            }
+        }
+
+        /* ───────── GRID PLACEMENT (asymmetric) ───────── */
+        .item-1 {
+            grid-column: 1 / 2;
+            grid-row: 1 / 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .item-2 {
+            grid-column: 2 / 4;
+            grid-row: 1 / 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .item-3 {
+            grid-column: 2 / 3;
+            grid-row: 2 / 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .item-4 {
+            grid-column: 3 / 4;
+            grid-row: 2 / 4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .item-5 {
+            grid-column: 1 / 3;
+            grid-row: 3 / 4;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px 30px;
+            justify-content: space-between;
+        }
+
+        /* ───────── TYPOGRAPHY ───────── */
+        .title-main {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(2rem, 6vw, 4.6rem);
+            line-height: 1.1;
+            text-transform: uppercase;
+            color: #ff8800;
+            text-shadow:
+                4px 4px 0 #0044cc,
+                6px 6px 0 rgba(0, 0, 0, 0.8),
+                0 0 30px rgba(255, 136, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .title-main span {
+            color: #66aaff;
+            text-shadow:
+                4px 4px 0 #ff7b00,
+                6px 6px 0 rgba(0, 0, 0, 0.8),
+                0 0 30px rgba(102, 170, 255, 0.3);
+        }
+
+        .subtitle {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.7rem, 1.2vw, 1rem);
+            color: #88ccff;
+            text-shadow: 2px 2px 0 #003388;
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        .tagline {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: clamp(1rem, 1.8vw, 1.6rem);
+            color: #ffaa44;
+            text-shadow: 0 0 12px rgba(255, 170, 68, 0.4);
+            letter-spacing: 3px;
+        }
+
+        .body-text {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(0.65rem, 1vw, 0.95rem);
+            color: #b0ccff;
+            line-height: 1.7;
+            text-shadow: 0 0 6px rgba(0, 68, 204, 0.3);
+        }
+
+        .body-text strong {
+            color: #ff9922;
+            font-weight: 900;
+        }
+
+        /* ───────── DECORATIVE ELEMENTS ───────── */
+        .badge {
+            display: inline-block;
+            background: #ff7b00;
+            color: #0b0d1a;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            padding: 8px 16px;
+            border: 2px solid #0b0d1a;
+            box-shadow: 4px 4px 0 #0044cc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .badge-blue {
+            background: #2266ff;
+            box-shadow: 4px 4px 0 #ff7b00;
+            color: #fff;
+        }
+
+        .icon-arcade {
+            font-size: 2.4rem;
+            filter: drop-shadow(0 0 12px rgba(255, 123, 0, 0.6));
+            display: inline-block;
+        }
+
+        .divider {
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(90deg,
+                    #ff7b00 0px, #ff7b00 12px,
+                    #2266ff 12px, #2266ff 24px);
+            margin: 14px 0;
+            border: 2px solid #0b0d1a;
+            box-shadow: inset 0 0 0 2px #0b0d1a;
+        }
+
+        /* ───────── FEATURE LIST ───────── */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+            margin-top: 10px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(0.55rem, 0.8vw, 0.75rem);
+            color: #ccddff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px dotted rgba(255, 123, 0, 0.3);
+            padding-bottom: 6px;
+        }
+
+        .feature-item::before {
+            content: "▸";
+            color: #ff7b00;
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        /* ───────── PRICE / CTA ───────── */
+        .price-big {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1.8rem, 4vw, 3.4rem);
+            color: #ff8800;
+            text-shadow: 4px 4px 0 #0044cc;
+            letter-spacing: 2px;
+        }
+
+        .price-big small {
+            font-size: 0.5em;
+            color: #88ccff;
+            text-shadow: 2px 2px 0 #003388;
+        }
+
+        .btn-cta {
+            display: inline-block;
+            background: #ff7b00;
+            border: 4px solid #0b0d1a;
+            box-shadow: 6px 6px 0 #0044cc;
+            padding: 16px 36px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.7rem, 1.2vw, 1.1rem);
+            color: #0b0d1a;
+            text-transform: uppercase;
+            text-decoration: none;
+            letter-spacing: 2px;
+            transition: all 0.12s ease;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-cta:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 10px 10px 0 #0044cc;
+            background: #ff9922;
+        }
+
+        .btn-cta-blue {
+            background: #2266ff;
+            box-shadow: 6px 6px 0 #ff7b00;
+            color: #fff;
+        }
+
+        .btn-cta-blue:hover {
+            background: #4488ff;
+            box-shadow: 10px 10px 0 #ff7b00;
+        }
+
+        /* ───────── CONSOLE ICONS ROW ───────── */
+        .console-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .console-icon {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 0 10px rgba(34, 102, 255, 0.5));
+            opacity: 0.9;
+            transition: 0.15s;
+        }
+
+        .console-icon:hover {
+            transform: scale(1.15);
+            opacity: 1;
+            filter: drop-shadow(0 0 20px rgba(255, 123, 0, 0.7));
+        }
+
+        /* ───────── GLITCH LINE ───────── */
+        .glitch-line {
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg,
+                    #ff7b00 0%, #2266ff 30%,
+                    #ff7b00 60%, #2266ff 100%);
+            background-size: 200% 100%;
+            animation: glitchSlide 3s linear infinite;
+            border: 2px solid #0b0d1a;
+            margin: 12px 0;
+        }
+
+        @keyframes glitchSlide {
+            0% {
+                background-position: 0% 0%;
+            }
+            100% {
+                background-position: 200% 0%;
+            }
+        }
+
+        /* ───────── RESPONSIVE ───────── */
+        @media (max-width: 960px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+                gap: 18px;
+            }
+            .item-1 {
+                grid-column: 1 / 2;
+                grid-row: 1 / 2;
+            }
+            .item-2 {
+                grid-column: 2 / 3;
+                grid-row: 1 / 2;
+            }
+            .item-3 {
+                grid-column: 1 / 2;
+                grid-row: 2 / 3;
+            }
+            .item-4 {
+                grid-column: 2 / 3;
+                grid-row: 2 / 3;
+            }
+            .item-5 {
+                grid-column: 1 / 3;
+                grid-row: 3 / 4;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .item-1 {
+                grid-column: 1 / 2;
+                grid-row: 1 / 2;
+            }
+            .item-2 {
+                grid-column: 1 / 2;
+                grid-row: 2 / 3;
+            }
+            .item-3 {
+                grid-column: 1 / 2;
+                grid-row: 3 / 4;
+            }
+            .item-4 {
+                grid-column: 1 / 2;
+                grid-row: 4 / 5;
+            }
+            .item-5 {
+                grid-column: 1 / 2;
+                grid-row: 5 / 6;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            .console-row {
+                justify-content: center;
+            }
+            .box {
+                padding: 20px 16px;
+            }
+            .title-main {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* ───────── SCROLLBAR (90s flavor) ───────── */
+        ::-webkit-scrollbar {
+            width: 14px;
+            background: #0b0d1a;
+        }
+        ::-webkit-scrollbar-track {
+            border: 2px solid #ff7b00;
+            background: #0b0d1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: repeating-linear-gradient(45deg,
+                    #ff7b00 0px, #ff7b00 8px,
+                    #2266ff 8px, #2266ff 16px);
+            border: 2px solid #0b0d1a;
+        }
+
+        /* ───────── EXTRA FLAIR ───────── */
+        .scanline {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanline::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    transparent 0px,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.08) 3px,
+                    rgba(0, 0, 0, 0.08) 4px);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .corner-bracket {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            width: 24px;
+            height: 24px;
+            border-top: 6px solid #ff7b00;
+            border-left: 6px solid #ff7b00;
+            opacity: 0.6;
+        }
+        .corner-bracket-br {
+            top: auto;
+            left: auto;
+            bottom: -6px;
+            right: -6px;
+            border-top: none;
+            border-left: none;
+            border-bottom: 6px solid #2266ff;
+            border-right: 6px solid #2266ff;
+        }
+
+        .star-burst {
+            display: inline-block;
+            animation: spin 12s linear infinite;
+            font-size: 1.2rem;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="arcade-wrapper">
+
+        <!-- ════════ ASYMMETRIC GRID ════════ -->
+        <div class="grid">
+
+            <!-- ─── ITEM 1 : HERO (tall) ─── -->
+            <div class="box item-1 scanline box-orange" style="position:relative;">
+                <div class="corner-bracket"></div>
+                <div class="corner-bracket corner-bracket-br"></div>
+
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <span class="badge" style="align-self:flex-start;">✦ since 1996</span>
+                    <div class="glitch-line"></div>
+                </div>
+
+                <h1 class="title-main">
+                    wifi<span>4</span>games
+                </h1>
+                <p class="subtitle" style="margin-top:-4px;">◈ PLAY · REPLAY · DOMINATE ◈</p>
+
+                <div class="divider" style="margin:16px 0 12px;"></div>
+
+                <p class="body-text" style="font-size:clamp(0.7rem,1.1vw,1rem);">
+                    <strong>90's ARCADE</strong> · retro vibes ·<br />
+                    PlayStation® classics &amp; modern bangers.<br />
+                    <span style="color:#ff8800;">▸ 4 players</span> · <span style="color:#66aaff;">▸ 4K screens</span> · <span style="color:#ff8800;">▸ 4 the win</span>
+                </p>
+
+                <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+                    <span class="badge">🎮 200+ games</span>
+                    <span class="badge badge-blue">⚡ free WiFi</span>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <div class="console-row">
+                        <span class="console-icon">🕹️</span>
+                        <span class="console-icon">🎮</span>
+                        <span class="console-icon">📀</span>
+                        <span class="console-icon">🖥️</span>
+                        <span class="console-icon">🔫</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px; display:flex; gap:6px; flex-wrap:wrap;">
+                    <span style="font-size:0.55rem; font-family:'Press Start 2P',monospace; color:#88aaff; border:2px solid #2266ff; padding:4px 10px; background:rgba(34,102,255,0.12);">
+                        ⬤ PS1
+                    </span>
+                    <span style="font-size:0.55rem; font-family:'Press Start 2P',monospace; color:#ffaa44; border:2px solid #ff7b00; padding:4px 10px; background:rgba(255,123,0,0.12);">
+                        ⬤ PS2
+                    </span>
+                    <span style="font-size:0.55rem; font-family:'Press Start 2P',monospace; color:#88aaff; border:2px solid #2266ff; padding:4px 10px; background:rgba(34,102,255,0.12);">
+                        ⬤ PS3
+                    </span>
+                    <span style="font-size:0.55rem; font-family:'Press Start 2P',monospace; color:#ffaa44; border:2px solid #ff7b00; padding:4px 10px; background:rgba(255,123,0,0.12);">
+                        ⬤ PS4
+                    </span>
+                    <span style="font-size:0.55rem; font-family:'Press Start 2P',monospace; color:#88aaff; border:2px solid #2266ff; padding:4px 10px; background:rgba(34,102,255,0.12);">
+                        ⬤ PS5
+                    </span>
+                </div>
+            </div>
+
+            <!-- ─── ITEM 2 : TAGLINE + CTA ─── -->
+            <div class="box item-2 scanline box-blue" style="position:relative;">
+                <div class="corner-bracket" style="border-color:#2266ff;"></div>
+                <div class="corner-bracket corner-bracket-br" style="border-color:#ff7b00;"></div>
+
+                <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
+                    <span class="tagline" style="font-size:clamp(1rem,2vw,1.8rem);">
+                        ⚡ LEVEL UP ⚡
+                    </span>
+                    <p class="body-text" style="font-size:clamp(0.6rem,0.9vw,0.85rem);">
+                        <strong>wifi4games</strong> – where pixels meet passion.
+                    </p>
+                </div>
+
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <a href="#" class="btn-cta" style="padding:12px 28px; font-size:clamp(0.55rem,0.9vw,0.85rem);">
+                        ▶ JOIN NOW
+                    </a>
+                    <span style="font-family:'Press Start 2P',monospace; font-size:0.5rem; color:#88ccff; text-shadow:2px 2px 0 #003388;">
+                        #arcade4life
+                    </span>
+                </div>
+            </div>
+
+            <!-- ─── ITEM 3 : FEATURES ─── -->
+            <div class="box item-3 scanline box-orange" style="position:relative;">
+                <div class="corner-bracket"></div>
+                <div class="corner-bracket corner-bracket-br" style="border-color:#2266ff;"></div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="badge" style="font-size:0.5rem;">▸ perks</span>
+                    <span class="star-burst" style="color:#ff7b00;">✦</span>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-item">4K HDR screens</div>
+                    <div class="feature-item">DualSense® edge</div>
+                    <div class="feature-item">Retro lounge</div>
+                    <div class="feature-item">Free snacks</div>
+                    <div class="feature-item">Tournaments</div>
+                    <div class="feature-item">24/7 open</div>
+                </div>
+
+                <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <span style="font-size:0.5rem; font-family:'Press Start 2P',monospace; color:#ffaa44; background:rgba(255,123,0,0.15); padding:4px 12px; border:2px solid #ff7b00;">
+                        🏆 ranked
+                    </span>
+                    <span style="font-size:0.5rem; font-family:'Press Start 2P',monospace; color:#88aaff; background:rgba(34,102,255,0.15); padding:4px 12px; border:2px solid #2266ff;">
+                        🎯 leaderboard
+                    </span>
+                </div>
+            </div>
+
+            <!-- ─── ITEM 4 : PRICE + CTA (tall) ─── -->
+            <div class="box item-4 scanline box-blue" style="position:relative; text-align:center;">
+                <div class="corner-bracket" style="border-color:#2266ff;"></div>
+                <div class="corner-bracket corner-bracket-br" style="border-color:#ff7b00;"></div>
+
+                <span class="badge badge-blue" style="align-self:center; font-size:0.5rem;">⚡ limited offer</span>
+
+                <div style="margin:8px 0 4px;">
+                    <span class="price-big">
+                        $9<small>.99</small>
+                    </span>
+                    <p style="font-family:'Press Start 2P',monospace; font-size:0.45rem; color:#88ccff; letter-spacing:1px;">
+                        / hour · all included
+                    </p>
+                </div>
+
+                <div class="divider" style="width:80%; margin:10px auto;"></div>
+
+                <div style="display:flex; flex-direction:column; gap:12px; width:100%; align-items:center;">
+                    <a href="#" class="btn-cta btn-cta-blue" style="width:100%; text-align:center; padding:14px 20px; font-size:clamp(0.6rem,0.9vw,0.85rem);">
+                        🎮 BOOK NOW
+                    </a>
+                    <p style="font-size:0.45rem; font-family:'Press Start 2P',monospace; color:#88aaff; opacity:0.7;">
+                        first session <strong style="color:#ff8800;">50% off</strong>
+                    </p>
+                </div>
+
+                <div style="margin-top:12px; display:flex; justify-content:center; gap:12px;">
+                    <span style="font-size:0.9rem;">⭐</span>
+                    <span style="font-size:0.9rem;">⭐</span>
+                    <span style="font-size:0.9rem;">⭐</span>
+                    <span style="font-size:0.9rem;">⭐</span>
+                    <span style="font-size:0.9rem; opacity:0.4;">⭐</span>
+                </div>
+                <p style="font-size:0.4rem; font-family:'Press Start 2P',monospace; color:#8899bb; margin-top:2px;">
+                    4.2 / 5 · 1.2k reviews
+                </p>
+            </div>
+
+            <!-- ─── ITEM 5 : FOOTER / SOCIAL ─── -->
+            <div class="box item-5 scanline box-orange" style="position:relative;">
+                <div class="corner-bracket"></div>
+                <div class="corner-bracket corner-bracket-br" style="border-color:#2266ff;"></div>
+
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <span style="font-family:'Press Start 2P',monospace; font-size:0.55rem; color:#ff8800; text-shadow:2px 2px 0 #0044cc;">
+                        wifi4games © 2026
+                    </span>
+                    <span style="color:#446688;">|</span>
+                    <span style="font-size:0.5rem; font-family:'Orbitron',monospace; color:#88aaff; letter-spacing:2px;">
+                        #retro · #playstation · #90s
+                    </span>
+                </div>
+
+                <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                    <span style="font-size:0.5rem; font-family:'Press Start 2P',monospace; color:#88ccff;">📱 @wifi4games</span>
+                    <span style="font-size:1.2rem; filter:drop-shadow(0 0 8px rgba(255,123,0,0.4));">▶</span>
+                    <span style="font-size:0.5rem; font-family:'Press Start 2P',monospace; color:#ffaa44;">📍 downtown arcade</span>
+                    <span style="font-size:0.5rem; font-family:'Press Start 2P',monospace; color:#88ccff; border-left:2px solid #ff7b00; padding-left:12px;">
+                        🔥 24/7
+                    </span>
+                </div>
+            </div>
+
+        </div>
+        <!-- ═══ END GRID ═══ -->
+
+        <!-- tiny 90s marquee easter egg -->
+        <div style="margin-top:24px; display:flex; justify-content:center;">
+            <div style="background:#0b0d1a; border:3px solid #ff7b00; padding:6px 20px; box-shadow:0 0 0 3px #0044cc, inset 0 0 20px rgba(255,123,0,0.08); max-width:600px; width:100%;">
+                <p style="font-family:'Press Start 2P',monospace; font-size:0.45rem; color:#88aaff; text-align:center; letter-spacing:3px; overflow:hidden; white-space:nowrap; animation: marquee 12s linear infinite;">
+                    ⚡ wifi4games · play · compete · repeat · since 1996 · retro power ⚡
+                </p>
+            </div>
+        </div>
+        <style>
+            @keyframes marquee {
+                0% {
+                    transform: translateX(100%);
+                }
+                100% {
+                    transform: translateX(-100%);
+                }
+            }
+        </style>
+
+    </div>
+    <!-- ═══ END WRAPPER ═══ -->
+
+</body>
+</html>
